@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PBQ 2: Log Triage</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning tool: a calm exam console, legible on camera
+   IDEA the testing-centre PBQ screen: a printed scenario sheet laid beside a live configuration console
+   PICTURE the working console itself (rule table, log feed, agent permissions), opened at the top
+   COLOUR deep sea ground in both themes, white paper sheet, sky for structure and correct, signal pink for wrong and the main action
+   TYPE Hanken Grotesk 600 display + Hanken Grotesk text; JetBrains Mono for addresses and log lines
+   LAYOUT title strip; sheet 34% left (sticky), console 66% right on a laptop; sheet then console stacked below 900px */
+:root{color-scheme:dark;--bg:#0a2540;--panel:#0f3157;--panel2:#0b2948;--line:rgba(143,211,255,.24);--ink:#ffffff;--soft:#b9d3ea;--sky:#8fd3ff;--pink:#ff5c8a;--paper:#f5f9fc;--paperink:#0a2540}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 "Hanken Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,36px);padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.wrap{max-width:1320px;margin:0 auto}
+header.band{padding-bottom:14px}
+.top{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:flex-end;justify-content:space-between}
+.kicker{color:var(--sky);font-weight:600;margin:0 0 6px;font-size:16px}
+h1{font-weight:600;font-size:clamp(30px,4.2vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0;text-wrap:balance}
+.tags{display:flex;flex-wrap:wrap;gap:8px}
+.tag{border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:14px;color:var(--soft);white-space:nowrap}
+.grid{display:grid;grid-template-columns:minmax(0,34fr) minmax(0,66fr);gap:24px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.sheet{background:var(--paper);color:var(--paperink);border-radius:10px;padding:22px 24px;box-shadow:0 1px 0 rgba(255,255,255,.4) inset}
+@media(min-width:901px){.sheet{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto}}
+.sheet h2{font-size:21px;line-height:1.2;margin:0 0 8px}
+.sheet h3{font-size:17px;margin:16px 0 4px}
+.sheet p{margin:6px 0}
+.sheet ol,.sheet ul{padding-left:22px;margin:6px 0}
+.sheet li{margin:5px 0}
+.mono,code{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;font-size:.86em}
+.sheet code{background:#dcecf8;padding:1px 5px;border-radius:4px;white-space:nowrap}
+.topo{width:100%;height:auto;display:block;margin:10px 0 4px}
+.console{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:clamp(16px,2vw,24px);display:flex;flex-direction:column;gap:20px}
+.console h2{font-size:22px;line-height:1.2;margin:0}
+.part{display:flex;flex-direction:column;gap:12px}
+.part+.part{border-top:1px solid var(--line);padding-top:20px}
+.sub{color:var(--soft);margin:0;font-size:16px}
+details.hint{border:1px solid var(--line);border-radius:8px;padding:8px 14px;background:var(--panel2)}
+details.hint summary{cursor:pointer;color:var(--sky);font-weight:600;min-height:28px}
+details.hint p{margin:8px 0 4px;color:var(--soft)}
+select{font:inherit;font-size:16px;color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:6px;min-height:44px;padding:8px 10px;width:100%}
+select.ok{border-color:var(--sky);box-shadow:0 0 0 1px var(--sky)}
+select.bad{border-color:var(--pink);box-shadow:0 0 0 1px var(--pink)}
+:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th{text-align:left;font-size:14px;color:var(--soft);font-weight:600;padding:6px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:6px;border-bottom:1px solid var(--line);vertical-align:middle}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button{font:inherit;font-size:16px;font-weight:600;min-height:44px;padding:8px 18px;border-radius:6px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+button:hover{background:rgba(143,211,255,.12)}
+button:active{transform:translateY(1px)}
+button.go{background:var(--pink);border-color:var(--pink);color:#0a2540}
+button.go:hover{background:#ff7ea3}
+.mark{font-size:14px;font-weight:700;white-space:nowrap}
+.mark.ok{color:var(--sky)}
+.mark.bad{color:var(--pink)}
+#results{border:1px solid var(--line);border-radius:10px;padding:20px;background:var(--panel2)}
+.scorebox{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center}
+.score{font-size:clamp(44px,6vw,64px);font-weight:600;line-height:1;letter-spacing:-.02em}
+.big{font-size:20px;font-weight:600;margin:0}
+.fb{padding-left:22px;margin:16px 0}
+.fb li{margin:0 0 14px}
+.fb p{margin:4px 0 0;color:var(--soft)}
+.exp{display:block;font-size:15px;color:var(--ink);margin-top:2px}
+footer{color:var(--soft);font-size:14px}
+footer p{margin:0;max-width:900px}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:block;border:0;padding:4px 0}.stack td::before{content:attr(data-l);display:block;font-size:13px;color:var(--soft)}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+
+.logs td.t{white-space:nowrap;color:var(--soft);font-size:14px}
+.logs td.s{white-space:nowrap;font-weight:600;color:var(--sky);font-size:14px}
+.logs td.e{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;font-size:14px;line-height:1.45;overflow-wrap:anywhere}
+.logs td.c{width:230px}
+@media(max-width:600px){.logs td.c{width:auto}}
+.choices{display:flex;flex-direction:column;gap:8px}
+.choice{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:8px;padding:10px 14px;cursor:pointer;background:var(--panel2)}
+.choice:hover{border-color:var(--sky)}
+.choice input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--pink);flex:none}
+.choice.ok{border-color:var(--sky);box-shadow:0 0 0 1px var(--sky)}
+.choice.bad{border-color:var(--pink);box-shadow:0 0 0 1px var(--pink)}
+.order{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px}
+.order li{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:8px;padding:6px 8px 6px 14px;background:var(--panel2)}
+.order li.ok{border-color:var(--sky)}
+.order li.bad{border-color:var(--pink)}
+.order .n{color:var(--sky);font-weight:700;width:22px;flex:none}
+.order .lbl{flex:1;font-weight:600}
+.order button{min-height:44px;min-width:44px;padding:0;font-size:18px}
+</style></head><body>
+<header class="band"><div class="wrap top">
+  <div><p class="kicker">Security+ SY0-801 practice PBQ 2 of 3</p><h1>Triage the overnight SIEM alerts</h1></div>
+  <div class="tags"><span class="tag">Obj 2.5 Indicators of malicious activity</span><span class="tag">Obj 4.7 Incident response</span><span class="tag">About 8 minutes</span></div>
+</div></header>
+<main class="band" style="padding-top:8px"><div class="wrap grid">
+  <aside class="sheet" aria-label="Scenario">
+    <h2>Scenario</h2>
+    <p>You're the on-call analyst for a regional office. When you log in Monday at 09:30, the SIEM has flagged eight events from the last few hours.</p>
+    <h3>Your tasks</h3>
+    <ol>
+      <li>Classify each event. Use <strong>Benign</strong> for normal activity. A classification can be used more than once or not at all.</li>
+      <li>Pick the best immediate response to the alert on user <code>jmartin</code>.</li>
+      <li>Put the incident response phases in the correct order.</li>
+    </ol>
+    <h3>Environment</h3>
+    <ul>
+      <li>Office public IP range: <code>198.51.100.0/24</code></li>
+      <li>All staff are based in the United States.</li>
+      <li><code>svc_backup</code> is a service account with no admin rights by design.</li>
+      <li>The only approved AI tool is the agency's internal assistant.</li>
+    </ul>
+  </aside>
+  <section class="console" aria-label="Analyst console">
+    <div class="part">
+      <h2>Part 1: Classify the events</h2>
+      <div class="scroll"><table class="logs stack"><thead><tr><th>Time</th><th>Source</th><th>Event</th><th>Classification</th></tr></thead><tbody id="logs"></tbody></table></div>
+      <details class="hint"><summary>Hint</summary><p>Many passwords against one account is brute force. One password tried against many accounts is spraying. For web logs, look at the characters in the request: quotes and OR point to one attack, ../ to another.</p></details>
+    </div>
+    <div class="part">
+      <h2>Part 2: Respond</h2>
+      <p class="sub">The VPN logs show <code>jmartin</code> signing in from Chicago and then from Bucharest 17 minutes later. MFA was approved both times. What should you do first?</p>
+      <div class="choices" id="resp"></div>
+      <details class="hint"><summary>Hint</summary><p>The goal right now is containment: stop the attacker's access without destroying evidence.</p></details>
+    </div>
+    <div class="part">
+      <h2>Part 3: Order the IR phases</h2>
+      <p class="sub">Use the arrows to put the phases in order, first at the top.</p>
+      <ol class="order" id="order"></ol>
+    </div>
+    <div class="bar"><button class="go" id="check">Check answers</button><button id="solve">Show solution</button><button id="reset">Reset</button></div>
+    <div id="results" hidden aria-live="polite"></div>
+  </section>
+</div></main>
+<footer class="band" style="padding-top:0"><div class="wrap"><p>Original practice scenario with sample log data, not an actual exam question. IP addresses come from documentation ranges. Not affiliated with or endorsed by CompTIA. Security+ is a trademark of CompTIA, Inc.</p></div></footer>
+<script>{
+const $=s=>document.querySelector(s);
+const $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const opts=(list,sel)=>'<option value="">Select…</option>'+list.map(o=>`<option${o===sel?' selected':''}>${esc(o)}</option>`).join('');
+const shuffle=(a,seed)=>{let s=seed||7;const r=a.slice();for(let i=r.length-1;i>0;i--){s=s*16807%2147483647;const j=s%(i+1);[r[i],r[j]]=[r[j],r[i]]}return r};
+function showResults(items){
+  const n=items.filter(i=>i.ok).length,pct=Math.round(100*n/items.length);
+  const box=$('#results');
+  box.hidden=false;
+  box.innerHTML=`<div class="scorebox"><div class="score">${pct}%</div><div><p class="big">${n} of ${items.length} items correct</p><p class="sub">${pct===100?'Clean run. Reset and try it again without the hints.':'Read the explanations below, then reset and try again.'}</p></div></div>`+
+  `<ol class="fb">${items.map(i=>`<li><span class="mark ${i.ok?'ok':'bad'}">${i.ok?'✓ Correct':'× Incorrect'}</span> <strong>${esc(i.label)}</strong>${!i.ok&&i.expected?`<span class="exp">Answer: ${esc(i.expected)}</span>`:''}<p>${esc(i.why)}</p></li>`).join('')}</ol>`+
+  `<p class="sub">CompTIA doesn't publish how PBQs are scored, so treat every item as worth getting right.</p>`;
+  box.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
+}
+function hideResults(){const b=$('#results');b.hidden=true;b.innerHTML=''}
+
+const CLS=["Benign","Brute force","Password spraying","Impossible travel","SQL injection","Directory traversal","Cross-site scripting","Privilege escalation","Data exfiltration"];
+const LOGS=[
+ {t:"02:14–02:16",s:"Linux auth",e:"sshd: 47 × Failed password for root from 203.0.113.45 port 51122 ssh2",a:"Brute force",why:"Dozens of rapid password guesses against one account (root) from one source is brute force."},
+ {t:"03:40",s:"Web WAF",e:"GET /products.php?id=12' OR '1'='1 -- HTTP/1.1 500",a:"SQL injection",why:"The quote and OR '1'='1 try to make the database query always true. The 500 error suggests the input reached the database."},
+ {t:"04:02",s:"Identity",e:"Failed logon x212 accounts (adavis, bchen, cnguyen, …) password=Winter2026! src=203.0.113.80",a:"Password spraying",why:"One common password tried against many accounts is spraying. It stays under per-account lockout thresholds."},
+ {t:"05:11",s:"Web WAF",e:"GET /download?file=../../../../etc/passwd HTTP/1.1 200",a:"Directory traversal",why:"The ../ sequences climb out of the web directory to read a system file. The 200 means it may have worked."},
+ {t:"06:30",s:"Windows",e:"EventID 4732: svc_backup added to Administrators by svc_backup",a:"Privilege escalation",why:"An account added itself to Administrators. svc_backup should have no admin rights, so this is escalation."},
+ {t:"07:58",s:"Proxy",e:"user=rkim POST 48.2 MB to genai-upload.example.net category=Unapproved AI",a:"Data exfiltration",why:"A large upload to an unapproved external AI service is data leaving the organization (shadow AI). It's both a policy violation and a data-loss event."},
+ {t:"09:00",s:"Windows",e:"EventID 4624: logon success user=hdesk01 workstation=HD-PC03 type=2",a:"Benign",why:"A help-desk user signed in at a help-desk workstation at the start of the shift. Not every flagged event is malicious."},
+ {t:"09:02–09:19",s:"VPN",e:"login OK user=jmartin src=198.51.100.23 (Chicago, US) → 09:19 login OK user=jmartin src=192.0.2.77 (Bucharest, RO)",a:"Impossible travel",why:"No one can travel from Chicago to Bucharest in 17 minutes. MFA approval on both suggests MFA fatigue or a stolen session."}
+];
+const RESP=[
+ {k:"a",t:"Disable jmartin's account and revoke all active sessions and tokens",ok:true},
+ {k:"b",t:"Reimage jmartin's laptop right away"},
+ {k:"c",t:"Email jmartin to ask whether they're traveling"},
+ {k:"d",t:"Block every non-US IP address at the firewall"}
+];
+const RESP_WHY="Revoking sessions and disabling the account contains the attacker immediately and preserves evidence. Reimaging destroys evidence and doesn't end a hijacked session. Email could reach the attacker. Blocking whole countries is broad and easy to get around with a VPN.";
+const PHASES=["Preparation","Detection","Analysis","Containment","Eradication","Recovery","Lessons learned"];
+let picks={},resp="",order=[];
+function init(){picks={};resp="";order=shuffle(PHASES,11);render()}
+function render(){
+  $('#logs').innerHTML=LOGS.map((l,i)=>`<tr><td class="t" data-l="Time">${esc(l.t)}</td><td class="s" data-l="Source">${esc(l.s)}</td><td class="e" data-l="Event">${esc(l.e)}</td><td class="c" data-l="Classification"><select id="log${i}" data-i="${i}" aria-label="Classification for event ${i+1}">${opts(CLS,picks[i])}</select></td></tr>`).join('');
+  $('#resp').innerHTML=RESP.map(r=>`<label class="choice" id="c-${r.k}"><input type="radio" name="resp" value="${r.k}"${resp===r.k?' checked':''}><span>${esc(r.t)}</span></label>`).join('');
+  drawOrder();
+}
+function drawOrder(marks){
+  $('#order').innerHTML=order.map((p,i)=>`<li class="${marks?(p===PHASES[i]?'ok':'bad'):''}"><span class="n">${i+1}</span><span class="lbl">${esc(p)}</span><button data-m="${i}" data-d="-1" aria-label="Move ${esc(p)} up"${i===0?' disabled':''}>↑</button><button data-m="${i}" data-d="1" aria-label="Move ${esc(p)} down"${i===order.length-1?' disabled':''}>↓</button></li>`).join('');
+}
+$('#logs').addEventListener('change',e=>{const s=e.target;picks[s.dataset.i]=s.value;s.classList.remove('ok','bad')});
+$('#resp').addEventListener('change',e=>{resp=e.target.value;$$('.choice').forEach(c=>c.classList.remove('ok','bad'))});
+$('#order').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.m,j=i+ +b.dataset.d;[order[i],order[j]]=[order[j],order[i]];drawOrder();const nb=$(`#order button[data-m="${j}"][data-d="${b.dataset.d}"]`)||$(`#order button[data-m="${j}"]`);nb&&nb.focus()});
+function grade(){
+  const items=LOGS.map((l,i)=>{const ok=picks[i]===l.a;const s=$('#log'+i);s.classList.toggle('ok',ok);s.classList.toggle('bad',!ok);return {ok,label:`Event ${i+1} (${l.s}, ${l.t})`,expected:l.a,why:l.why}});
+  const right=RESP.find(r=>r.ok);
+  $$('.choice').forEach(c=>c.classList.remove('ok','bad'));
+  if(resp)$('#c-'+resp).classList.add(resp===right.k?'ok':'bad');
+  items.push({ok:resp===right.k,label:"Part 2: first response to jmartin",expected:right.t,why:RESP_WHY});
+  const oOk=order.every((p,i)=>p===PHASES[i]);
+  drawOrder(true);
+  items.push({ok:oOk,label:"Part 3: IR phase order",expected:PHASES.join(' → '),why:"CompTIA's incident response process runs preparation, detection, analysis, containment, eradication, recovery, then lessons learned. Contain before you eradicate, so the attacker can't react while you clean up."});
+  return items;
+}
+$('#check').addEventListener('click',()=>showResults(grade()));
+$('#solve').addEventListener('click',()=>{LOGS.forEach((l,i)=>picks[i]=l.a);resp=RESP.find(r=>r.ok).k;order=PHASES.slice();render();showResults(grade())});
+$('#reset').addEventListener('click',()=>{init();hideResults()});
+init();
+}</script>
+</body></html>

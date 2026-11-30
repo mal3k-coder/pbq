@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PBQ 1: Firewall Rules</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning tool: a calm exam console, legible on camera
+   IDEA the testing-centre PBQ screen: a printed scenario sheet laid beside a live configuration console
+   PICTURE the working console itself (rule table, log feed, agent permissions), opened at the top
+   COLOUR deep sea ground in both themes, white paper sheet, sky for structure and correct, signal pink for wrong and the main action
+   TYPE Hanken Grotesk 600 display + Hanken Grotesk text; JetBrains Mono for addresses and log lines
+   LAYOUT title strip; sheet 34% left (sticky), console 66% right on a laptop; sheet then console stacked below 900px */
+:root{color-scheme:dark;--bg:#0a2540;--panel:#0f3157;--panel2:#0b2948;--line:rgba(143,211,255,.24);--ink:#ffffff;--soft:#b9d3ea;--sky:#8fd3ff;--pink:#ff5c8a;--paper:#f5f9fc;--paperink:#0a2540}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 "Hanken Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,36px);padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.wrap{max-width:1320px;margin:0 auto}
+header.band{padding-bottom:14px}
+.top{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:flex-end;justify-content:space-between}
+.kicker{color:var(--sky);font-weight:600;margin:0 0 6px;font-size:16px}
+h1{font-weight:600;font-size:clamp(30px,4.2vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0;text-wrap:balance}
+.tags{display:flex;flex-wrap:wrap;gap:8px}
+.tag{border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:14px;color:var(--soft);white-space:nowrap}
+.grid{display:grid;grid-template-columns:minmax(0,34fr) minmax(0,66fr);gap:24px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.sheet{background:var(--paper);color:var(--paperink);border-radius:10px;padding:22px 24px;box-shadow:0 1px 0 rgba(255,255,255,.4) inset}
+@media(min-width:901px){.sheet{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto}}
+.sheet h2{font-size:21px;line-height:1.2;margin:0 0 8px}
+.sheet h3{font-size:17px;margin:16px 0 4px}
+.sheet p{margin:6px 0}
+.sheet ol,.sheet ul{padding-left:22px;margin:6px 0}
+.sheet li{margin:5px 0}
+.mono,code{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;font-size:.86em}
+.sheet code{background:#dcecf8;padding:1px 5px;border-radius:4px;white-space:nowrap}
+.topo{width:100%;height:auto;display:block;margin:10px 0 4px}
+.console{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:clamp(16px,2vw,24px);display:flex;flex-direction:column;gap:20px}
+.console h2{font-size:22px;line-height:1.2;margin:0}
+.part{display:flex;flex-direction:column;gap:12px}
+.part+.part{border-top:1px solid var(--line);padding-top:20px}
+.sub{color:var(--soft);margin:0;font-size:16px}
+details.hint{border:1px solid var(--line);border-radius:8px;padding:8px 14px;background:var(--panel2)}
+details.hint summary{cursor:pointer;color:var(--sky);font-weight:600;min-height:28px}
+details.hint p{margin:8px 0 4px;color:var(--soft)}
+select{font:inherit;font-size:16px;color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:6px;min-height:44px;padding:8px 10px;width:100%}
+select.ok{border-color:var(--sky);box-shadow:0 0 0 1px var(--sky)}
+select.bad{border-color:var(--pink);box-shadow:0 0 0 1px var(--pink)}
+:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th{text-align:left;font-size:14px;color:var(--soft);font-weight:600;padding:6px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:6px;border-bottom:1px solid var(--line);vertical-align:middle}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button{font:inherit;font-size:16px;font-weight:600;min-height:44px;padding:8px 18px;border-radius:6px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+button:hover{background:rgba(143,211,255,.12)}
+button:active{transform:translateY(1px)}
+button.go{background:var(--pink);border-color:var(--pink);color:#0a2540}
+button.go:hover{background:#ff7ea3}
+.mark{font-size:14px;font-weight:700;white-space:nowrap}
+.mark.ok{color:var(--sky)}
+.mark.bad{color:var(--pink)}
+#results{border:1px solid var(--line);border-radius:10px;padding:20px;background:var(--panel2)}
+.scorebox{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center}
+.score{font-size:clamp(44px,6vw,64px);font-weight:600;line-height:1;letter-spacing:-.02em}
+.big{font-size:20px;font-weight:600;margin:0}
+.fb{padding-left:22px;margin:16px 0}
+.fb li{margin:0 0 14px}
+.fb p{margin:4px 0 0;color:var(--soft)}
+.exp{display:block;font-size:15px;color:var(--ink);margin-top:2px}
+footer{color:var(--soft);font-size:14px}
+footer p{margin:0;max-width:900px}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:block;border:0;padding:4px 0}.stack td::before{content:attr(data-l);display:block;font-size:13px;color:var(--soft)}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+
+@media(min-width:901px){.grid{grid-template-columns:minmax(0,29fr) minmax(0,71fr)}}
+.fw{min-width:720px;table-layout:fixed}
+.fw th,.fw td{padding:6px 4px}
+.fw th:nth-child(1){width:30px}
+.fw th:nth-child(2){width:23%}
+.fw th:nth-child(3){width:26%}
+.fw th:nth-child(4),.fw th:nth-child(6){width:12%}
+.fw th:nth-child(5){width:14%}
+.fw th:nth-child(7){width:64px}
+.fw td:first-child{color:var(--soft);font-weight:600;text-align:center}
+.fw select{padding:8px 6px}
+</style></head><body>
+<header class="band"><div class="wrap top">
+  <div><p class="kicker">Security+ SY0-801 practice PBQ 1 of 3</p><h1>Configure the perimeter firewall</h1></div>
+  <div class="tags"><span class="tag">Obj 3.2 Enterprise infrastructure</span><span class="tag">Obj 4.5 Secure protocols</span><span class="tag">About 6 minutes</span></div>
+</div></header>
+<main class="band" style="padding-top:8px"><div class="wrap grid">
+  <aside class="sheet" aria-label="Scenario">
+    <h2>Scenario</h2>
+    <p>A small field office has one firewall between the Internet, the internal LAN and a DMZ. The current rule set was wiped during an upgrade. Rebuild it to meet the requirements below and nothing more.</p>
+    <svg class="topo" viewBox="0 0 400 250" role="img" aria-label="Network diagram: Internet connects to a firewall, which connects to the LAN and the DMZ">
+      <ellipse cx="200" cy="32" rx="78" ry="24" fill="#dcecf8" stroke="#0a2540" stroke-width="1.5"/>
+      <text x="200" y="37" text-anchor="middle" font-size="15" font-weight="600" fill="#0a2540">Internet</text>
+      <path d="M200 56V92M175 128L100 160M225 128L300 160" stroke="#0a2540" stroke-width="2" fill="none"/>
+      <rect x="146" y="92" width="108" height="36" rx="6" fill="#ff5c8a"/>
+      <text x="200" y="115" text-anchor="middle" font-size="15" font-weight="700" fill="#0a2540">Firewall</text>
+      <rect x="6" y="160" width="186" height="84" rx="8" fill="#fff" stroke="#0a2540" stroke-width="1.5"/>
+      <text x="18" y="182" font-size="14" font-weight="700" fill="#0a2540">LAN 10.1.10.0/24</text>
+      <text x="18" y="204" font-size="13" fill="#0a2540">Admin PC 10.1.10.50</text>
+      <text x="18" y="224" font-size="13" fill="#0a2540">DNS server 10.1.10.5</text>
+      <rect x="208" y="160" width="186" height="84" rx="8" fill="#fff" stroke="#0a2540" stroke-width="1.5"/>
+      <text x="220" y="182" font-size="14" font-weight="700" fill="#0a2540">DMZ 10.1.20.0/24</text>
+      <text x="220" y="204" font-size="13" fill="#0a2540">Web server 10.1.20.10</text>
+      <text x="220" y="224" font-size="13" fill="#0a2540">Mail relay 10.1.20.25</text>
+    </svg>
+    <h3>Requirements</h3>
+    <ol>
+      <li>Internet users can reach the public website on the web server using <strong>HTTPS only</strong>.</li>
+      <li>The mail relay accepts inbound email from the Internet.</li>
+      <li>LAN users can browse websites on the Internet (HTTP and HTTPS).</li>
+      <li><strong>Only</strong> the admin PC can manage DMZ servers over SSH.</li>
+      <li>Only the internal DNS server can send DNS queries to the Internet.</li>
+      <li>All other traffic is blocked.</li>
+    </ol>
+    <h3>Notes</h3>
+    <ul><li>Rules are processed top to bottom; the first match wins.</li><li>Use each row once. Apply least privilege.</li></ul>
+  </aside>
+  <section class="console" aria-label="Firewall console">
+    <div class="part">
+      <h2>Rule table</h2>
+      <p class="sub">Set every field in all six rows, then select Check answers.</p>
+      <div class="scroll"><table class="fw"><thead><tr><th>#</th><th>Source</th><th>Destination</th><th>Protocol</th><th>Port</th><th>Action</th><th>Check</th></tr></thead><tbody id="rows"></tbody></table></div>
+      <details class="hint"><summary>Hint</summary><p>Write the five allow rules first, each as narrow as the requirement allows (one host instead of a subnet, one port instead of Any). Then think about where the deny-all rule has to sit.</p><p>Ports to recall: SSH 22, SMTP 25, DNS 53, HTTP 80, HTTPS 443, RDP 3389.</p></details>
+    </div>
+    <div class="bar"><button class="go" id="check">Check answers</button><button id="solve">Show solution</button><button id="reset">Reset</button></div>
+    <div id="results" hidden aria-live="polite"></div>
+  </section>
+</div></main>
+<footer class="band" style="padding-top:0"><div class="wrap"><p>Original practice scenario, not an actual exam question. Not affiliated with or endorsed by CompTIA. Security+ is a trademark of CompTIA, Inc.</p></div></footer>
+<script>{
+const $=s=>document.querySelector(s);
+const $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const opts=(list,sel)=>'<option value="">Select…</option>'+list.map(o=>`<option${o===sel?' selected':''}>${esc(o)}</option>`).join('');
+const shuffle=(a,seed)=>{let s=seed||7;const r=a.slice();for(let i=r.length-1;i>0;i--){s=s*16807%2147483647;const j=s%(i+1);[r[i],r[j]]=[r[j],r[i]]}return r};
+function showResults(items){
+  const n=items.filter(i=>i.ok).length,pct=Math.round(100*n/items.length);
+  const box=$('#results');
+  box.hidden=false;
+  box.innerHTML=`<div class="scorebox"><div class="score">${pct}%</div><div><p class="big">${n} of ${items.length} items correct</p><p class="sub">${pct===100?'Clean run. Reset and try it again without the hints.':'Read the explanations below, then reset and try again.'}</p></div></div>`+
+  `<ol class="fb">${items.map(i=>`<li><span class="mark ${i.ok?'ok':'bad'}">${i.ok?'✓ Correct':'× Incorrect'}</span> <strong>${esc(i.label)}</strong>${!i.ok&&i.expected?`<span class="exp">Answer: ${esc(i.expected)}</span>`:''}<p>${esc(i.why)}</p></li>`).join('')}</ol>`+
+  `<p class="sub">CompTIA doesn't publish how PBQs are scored, so treat every item as worth getting right.</p>`;
+  box.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
+}
+function hideResults(){const b=$('#results');b.hidden=true;b.innerHTML=''}
+
+const SRC=["Any","Internet","LAN 10.1.10.0/24","Admin 10.1.10.50","DNS 10.1.10.5","DMZ 10.1.20.0/24"];
+const DST=["Any","Internet","LAN 10.1.10.0/24","DMZ 10.1.20.0/24","Web 10.1.20.10","Mail 10.1.20.25"];
+const PROTO=["Any","TCP","UDP"];
+const PORT=["Any","22","25","53","80","443","80, 443","3389"];
+const ACT=["Allow","Deny"];
+const COLS=[["src",SRC],["dst",DST],["proto",PROTO],["port",PORT],["act",ACT]];
+const REQ=[
+ {label:"Rule for requirement 1: HTTPS to the web server",rule:{src:"Internet",dst:"Web 10.1.20.10",proto:"TCP",port:"443",act:"Allow"},why:"HTTPS is TCP 443. Allowing 80 or Any would open more than the requirement asks for, and the destination is the one web server, not the whole DMZ."},
+ {label:"Rule for requirement 2: inbound mail",rule:{src:"Internet",dst:"Mail 10.1.20.25",proto:"TCP",port:"25",act:"Allow"},why:"Server-to-server email uses SMTP on TCP 25. Only the relay needs it, so the destination is that single host."},
+ {label:"Rule for requirement 3: LAN web browsing",rule:{src:"LAN 10.1.10.0/24",dst:"Internet",proto:"TCP",port:"80, 443",act:"Allow"},why:"Browsing needs HTTP (80) and HTTPS (443) over TCP. The destination is the Internet, not Any, so this rule doesn't also open the DMZ to every LAN host."},
+ {label:"Rule for requirement 4: SSH management",rule:{src:"Admin 10.1.10.50",dst:"DMZ 10.1.20.0/24",proto:"TCP",port:"22",act:"Allow"},why:"SSH is TCP 22. The word 'only' points to the single admin host as the source: least privilege. 3389 is RDP, a common distractor."},
+ {label:"Rule for requirement 5: outbound DNS",rule:{src:"DNS 10.1.10.5",dst:"Internet",proto:"UDP",port:"53",act:"Allow"},why:"Only the internal DNS server forwards queries out. Standard queries use UDP 53; TCP 53 is mainly for zone transfers and large responses. Blocking DNS from other hosts also hinders DNS tunneling."},
+ {label:"Rule for requirement 6: deny everything else",rule:{src:"Any",dst:"Any",proto:"Any",port:"Any",act:"Deny"},last:true,why:"An explicit deny-all enforces implicit deny. It must be the last rule: first match wins, so a deny-all placed higher would shadow (block) every rule below it."}
+];
+const fmt=r=>`${r.src} → ${r.dst}, ${r.proto} ${r.port}, ${r.act}`+'';
+const same=(a,b)=>COLS.every(([k])=>a[k]===b[k]);
+let rows=[];
+const blank=()=>Array.from({length:6},()=>({src:"",dst:"",proto:"",port:"",act:""}));
+function render(){
+  $('#rows').innerHTML=rows.map((r,i)=>`<tr data-i="${i}"><td>${i+1}</td>${COLS.map(([k,list])=>`<td><select id="r${i}-${k}" data-k="${k}" aria-label="Rule ${i+1} ${k}">${opts(list,r[k]).replace('Select…','—')}</select></td>`).join('')}<td class="res" id="res${i}"></td></tr>`).join('');
+}
+$('#rows').addEventListener('change',e=>{const t=e.target;if(t.tagName!=='SELECT')return;rows[+t.closest('tr').dataset.i][t.dataset.k]=t.value;t.classList.remove('ok','bad')});
+function grade(){
+  const denyIdx=rows.findIndex(r=>same(r,REQ[5].rule));
+  const used=new Set();
+  const items=REQ.map((q,qi)=>{
+    let idx=-1;
+    if(q.last){idx=same(rows[5],q.rule)&&denyIdx===5?5:-1}
+    else{idx=rows.findIndex((r,i)=>i<5&&!used.has(i)&&same(r,q.rule)&&(denyIdx<0||i<denyIdx))}
+    if(idx>=0)used.add(idx);
+    let why=q.why;
+    if(!q.last&&idx<0&&rows.some(r=>same(r,q.rule)))why="This rule is in the table but sits below the deny-all, so it never matches. "+why;
+    return {ok:idx>=0,label:q.label,expected:fmt(q.rule)+(q.last?' (row 6)':''),why};
+  });
+  rows.forEach((r,i)=>{
+    const ok=used.has(i),cell=$('#res'+i);
+    cell.innerHTML=`<span class="mark ${ok?'ok':'bad'}">${ok?'✓ OK':'× Fix'}</span>`;
+    COLS.forEach(([k])=>{const s=$(`#r${i}-${k}`);s.classList.toggle('ok',ok);s.classList.toggle('bad',!ok)});
+  });
+  return items;
+}
+$('#check').addEventListener('click',()=>showResults(grade()));
+$('#solve').addEventListener('click',()=>{rows=REQ.map(q=>({...q.rule}));render();showResults(grade())});
+$('#reset').addEventListener('click',()=>{rows=blank();render();hideResults()});
+rows=blank();render();
+}</script>
+</body></html>
