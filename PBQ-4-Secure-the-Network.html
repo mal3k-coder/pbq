@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PBQ 4: Secure the Network</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning tool: a calm exam console, legible on camera
+   IDEA the testing-centre PBQ screen: a printed scenario sheet laid beside a live configuration console
+   PICTURE the working console itself (rule table, log feed, agent permissions), opened at the top
+   COLOUR deep sea ground in both themes, white paper sheet, sky for structure and correct, signal pink for wrong and the main action
+   TYPE Hanken Grotesk 600 display + Hanken Grotesk text; JetBrains Mono for addresses and log lines
+   LAYOUT title strip; sheet 34% left (sticky), console 66% right on a laptop; sheet then console stacked below 900px */
+:root{color-scheme:dark;--bg:#0a2540;--panel:#0f3157;--panel2:#0b2948;--line:rgba(143,211,255,.24);--ink:#ffffff;--soft:#b9d3ea;--sky:#8fd3ff;--pink:#ff5c8a;--paper:#f5f9fc;--paperink:#0a2540}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 "Hanken Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,36px);padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.wrap{max-width:1320px;margin:0 auto}
+header.band{padding-bottom:14px}
+.top{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:flex-end;justify-content:space-between}
+.kicker{color:var(--sky);font-weight:600;margin:0 0 6px;font-size:16px}
+h1{font-weight:600;font-size:clamp(30px,4.2vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0;text-wrap:balance}
+.tags{display:flex;flex-wrap:wrap;gap:8px}
+.tag{border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:14px;color:var(--soft);white-space:nowrap}
+.grid{display:grid;grid-template-columns:minmax(0,34fr) minmax(0,66fr);gap:24px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.sheet{background:var(--paper);color:var(--paperink);border-radius:10px;padding:22px 24px;box-shadow:0 1px 0 rgba(255,255,255,.4) inset}
+@media(min-width:901px){.sheet{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto}}
+.sheet h2{font-size:21px;line-height:1.2;margin:0 0 8px}
+.sheet h3{font-size:17px;margin:16px 0 4px}
+.sheet p{margin:6px 0}
+.sheet ol,.sheet ul{padding-left:22px;margin:6px 0}
+.sheet li{margin:5px 0}
+.mono,code{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;font-size:.86em}
+.sheet code{background:#dcecf8;padding:1px 5px;border-radius:4px;white-space:nowrap}
+.topo{width:100%;height:auto;display:block;margin:10px 0 4px}
+.console{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:clamp(16px,2vw,24px);display:flex;flex-direction:column;gap:20px}
+.console h2{font-size:22px;line-height:1.2;margin:0}
+.part{display:flex;flex-direction:column;gap:12px}
+.part+.part{border-top:1px solid var(--line);padding-top:20px}
+.sub{color:var(--soft);margin:0;font-size:16px}
+details.hint{border:1px solid var(--line);border-radius:8px;padding:8px 14px;background:var(--panel2)}
+details.hint summary{cursor:pointer;color:var(--sky);font-weight:600;min-height:28px}
+details.hint p{margin:8px 0 4px;color:var(--soft)}
+select{font:inherit;font-size:16px;color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:6px;min-height:44px;padding:8px 10px;width:100%}
+select.ok{border-color:var(--sky);box-shadow:0 0 0 1px var(--sky)}
+select.bad{border-color:var(--pink);box-shadow:0 0 0 1px var(--pink)}
+:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th{text-align:left;font-size:14px;color:var(--soft);font-weight:600;padding:6px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:6px;border-bottom:1px solid var(--line);vertical-align:middle}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button{font:inherit;font-size:16px;font-weight:600;min-height:44px;padding:8px 18px;border-radius:6px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+button:hover{background:rgba(143,211,255,.12)}
+button:active{transform:translateY(1px)}
+button.go{background:var(--pink);border-color:var(--pink);color:#0a2540}
+button.go:hover{background:#ff7ea3}
+.mark{font-size:14px;font-weight:700;white-space:nowrap}
+.mark.ok{color:var(--sky)}
+.mark.bad{color:var(--pink)}
+#results{border:1px solid var(--line);border-radius:10px;padding:20px;background:var(--panel2)}
+.scorebox{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center}
+.score{font-size:clamp(44px,6vw,64px);font-weight:600;line-height:1;letter-spacing:-.02em}
+.big{font-size:20px;font-weight:600;margin:0}
+.fb{padding-left:22px;margin:16px 0}
+.fb li{margin:0 0 14px}
+.fb p{margin:4px 0 0;color:var(--soft)}
+.exp{display:block;font-size:15px;color:var(--ink);margin-top:2px}
+footer{color:var(--soft);font-size:14px}
+footer p{margin:0;max-width:900px}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:block;border:0;padding:4px 0}.stack td::before{content:attr(data-l);display:block;font-size:13px;color:var(--soft)}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+
+.net{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:10px;background:var(--panel2)}
+.net text{font-family:"Hanken Grotesk",system-ui,sans-serif}
+.net .zl{font-size:15px;font-weight:700;letter-spacing:.12em;fill:var(--soft)}
+.net .zone{fill:none;stroke:rgba(185,211,234,.5);stroke-width:1.5;stroke-dasharray:6 5}
+.net .mz{fill:rgba(255,201,61,.05);stroke:rgba(255,201,61,.55)}
+.net .host rect{fill:var(--paper)}
+.net .host text{font-size:15px;font-weight:700;fill:var(--paperink)}
+.net .fw rect{fill:#2a4a75;stroke:var(--sky);stroke-width:1.5}
+.net .fw text{font-size:12px;font-weight:700;fill:var(--sky)}
+.net .wire{stroke:rgba(185,211,234,.7);stroke-width:2.5;fill:none}
+.net .span{stroke:rgba(185,211,234,.7);stroke-width:2;stroke-dasharray:4 4;fill:none}
+.net .slot rect{fill:#13365e;stroke:#FFC93D;stroke-width:2.5;stroke-dasharray:6 4}
+.net .slot.set rect{stroke-dasharray:none;fill:#FFC93D}
+.net .slot.ok rect{stroke:var(--sky);fill:var(--sky);stroke-dasharray:none}
+.net .slot.bad rect{stroke:var(--pink);fill:var(--pink);stroke-dasharray:none}
+.net .slot text{font-size:14px;font-weight:700;fill:#FFC93D}
+.net .slot.set text,.net .slot.ok text,.net .slot.bad text{fill:#0a2540}
+.net .num circle{fill:#FFC93D}.net .num text{font-size:13px;font-weight:700;fill:#0a2540}
+.net .cap{font-size:12px;fill:var(--soft)}
+.tray{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#tray{display:flex;flex-wrap:wrap;gap:8px}
+#tray span{border:1px solid var(--line);border-radius:6px;padding:3px 10px;font-size:14px;font-weight:600;background:var(--panel2)}
+.tray b{color:var(--soft);font-weight:600;font-size:14px;margin-right:4px}
+.pl td.n{width:44px}
+.pl td.n span{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#FFC93D;color:#0a2540;font-weight:700;font-size:14px}
+.pl td.rq{font-size:15px;line-height:1.4}
+.pl td.c{width:200px}
+@media(max-width:600px){.pl td.c{width:auto}}
+.cases{display:grid;gap:10px}
+.case{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:10px 16px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:12px 14px;background:var(--panel2)}
+.case p{margin:0;font-size:15px;line-height:1.45}
+.case p b{color:var(--sky)}
+@media(max-width:640px){.case{grid-template-columns:minmax(0,1fr)}}
+</style></head><body>
+<header class="band"><div class="wrap top">
+  <div><p class="kicker">Security+ SY0-801 practice PBQ 4</p><h1>Secure the network</h1></div>
+  <div class="tags"><span class="tag">Obj 3.2 Secure architecture</span><span class="tag">About 8 minutes</span></div>
+</div></header>
+<main class="band" style="padding-top:8px"><div class="wrap grid">
+  <aside class="sheet" aria-label="Scenario">
+    <h2>Scenario</h2>
+    <p>You're the security architect for a 300-person company. The network has three zones: the internet, a DMZ with two public web servers, and an internal LAN that holds the HR database. Firewalls already sit between each zone. Leadership approved five new security controls, and you decide where each one goes.</p>
+    <h3>Your tasks</h3>
+    <ol>
+      <li>Place a control at each numbered spot on the diagram. Read the requirement for each spot.</li>
+      <li>Choose how each device should be deployed or how it should fail.</li>
+    </ol>
+    <h3>What you need to know</h3>
+    <ul>
+      <li>Each control in the tray is used once at most. Two of them aren't needed.</li>
+      <li><strong>Inline (active)</strong>: traffic passes through the device, so it can block.</li>
+      <li><strong>Tap/monitor (passive)</strong>: the device gets a copy of traffic, from a <code>SPAN</code> port or a network tap. It can alert but can't block.</li>
+      <li><strong>Fail-open</strong>: if the device fails, traffic keeps flowing uninspected. <strong>Fail-closed</strong>: if it fails, traffic stops.</li>
+      <li>Admins may not connect to <code>hr-db01</code> straight from their workstations.</li>
+    </ul>
+  </aside>
+  <section class="console" aria-label="Network design console">
+    <div class="part">
+      <h2>Part 1: Place the controls</h2>
+      <svg class="net" id="net" viewBox="0 0 960 440" role="img" aria-label="Network diagram: Internet, DMZ and internal LAN with five numbered control spots">
+        <rect class="zone" x="12" y="40" width="160" height="385" rx="12"/><text class="zl" x="26" y="30">INTERNET</text>
+        <rect class="zone" x="220" y="40" width="380" height="385" rx="12"/><text class="zl" x="234" y="30">DMZ</text>
+        <rect class="zone" x="648" y="40" width="300" height="385" rx="12"/><text class="zl" x="662" y="30">INTERNAL LAN</text>
+        <rect class="zone mz" x="660" y="300" width="276" height="112" rx="10"/><text class="cap" x="672" y="320">Management subnet</text>
+        <path class="wire" d="M160 110 H234"/><path class="wire" d="M344 110 H370"/><path class="wire" d="M480 110 L506 80 M480 110 L506 140"/>
+        <path class="wire" d="M160 240 H234"/><path class="wire" d="M344 240 H664"/><path class="wire" d="M784 240 H810"/>
+        <path class="wire" d="M724 218 V110"/><path class="span" d="M770 218 V132 H810"/><text class="cap" x="728" y="180">SPAN</text>
+        <path class="wire" d="M784 372 H870 V262"/>
+        <g class="fw"><rect x="186" y="60" width="20" height="345" rx="5"/><text x="196" y="420" text-anchor="middle">FW</text></g>
+        <g class="fw"><rect x="614" y="60" width="20" height="345" rx="5"/><text x="624" y="420" text-anchor="middle">FW</text></g>
+        <g class="host"><rect x="24" y="88" width="136" height="44" rx="8"/><text x="92" y="115" text-anchor="middle">Customers</text></g>
+        <g class="host"><rect x="24" y="218" width="136" height="44" rx="8"/><text x="92" y="245" text-anchor="middle">Remote staff</text></g>
+        <g class="host"><rect x="506" y="60" width="80" height="40" rx="8"/><text x="546" y="85" text-anchor="middle">web01</text></g>
+        <g class="host"><rect x="506" y="120" width="80" height="40" rx="8"/><text x="546" y="145" text-anchor="middle">web02</text></g>
+        <g class="host"><rect x="664" y="70" width="120" height="40" rx="8"/><text x="724" y="95" text-anchor="middle">Workstations</text></g>
+        <g class="host"><rect x="664" y="218" width="120" height="44" rx="8"/><text x="724" y="245" text-anchor="middle">Core switch</text></g>
+        <g class="host"><rect x="810" y="218" width="120" height="44" rx="8"/><text x="870" y="245" text-anchor="middle">hr-db01</text></g>
+        <g id="s0" class="slot"><rect x="234" y="88" width="110" height="44" rx="8"/><text x="289" y="115" text-anchor="middle">?</text></g>
+        <g id="s1" class="slot"><rect x="370" y="88" width="110" height="44" rx="8"/><text x="425" y="115" text-anchor="middle">?</text></g>
+        <g id="s2" class="slot"><rect x="234" y="218" width="110" height="44" rx="8"/><text x="289" y="245" text-anchor="middle">?</text></g>
+        <g id="s3" class="slot"><rect x="810" y="110" width="120" height="44" rx="8"/><text x="870" y="137" text-anchor="middle">?</text></g>
+        <g id="s4" class="slot"><rect x="664" y="350" width="120" height="44" rx="8"/><text x="724" y="377" text-anchor="middle">?</text></g>
+      </svg>
+      <div class="tray" aria-label="Control tray"><b>Tray:</b><span id="tray"></span></div>
+      <div class="scroll"><table class="pl stack"><thead><tr><th>#</th><th>Requirement</th><th>Control</th></tr></thead><tbody id="pl"></tbody></table></div>
+      <details class="hint"><summary>Hint</summary><p>Match the job, not the zone. Web attacks like SQL injection need something that understands HTTP. Remote access needs an encrypted tunnel. "Alert only" and "a copy of traffic" rule out anything that blocks. And if admins can't connect directly, they need one controlled hop in between.</p></details>
+    </div>
+    <div class="part">
+      <h2>Part 2: Deployment and failure modes</h2>
+      <div class="cases" id="cases"></div>
+      <details class="hint"><summary>Hint</summary><p>Ask two questions. Does the device need to block? Then it must be inline. And when it fails, what matters more: keeping traffic flowing (fail-open) or never letting uninspected traffic through (fail-closed)?</p></details>
+    </div>
+    <div class="bar"><button class="go" id="check">Check answers</button><button id="solve">Show solution</button><button id="reset">Reset</button></div>
+    <div id="results" hidden aria-live="polite"></div>
+  </section>
+</div></main>
+<footer class="band" style="padding-top:0"><div class="wrap"><p>Original practice scenario with a fictional network, not an actual exam question. Not affiliated with or endorsed by CompTIA. Security+ is a trademark of CompTIA, Inc.</p></div></footer>
+<script>{
+const $=s=>document.querySelector(s);
+const $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const opts=(list,sel)=>'<option value="">Select…</option>'+list.map(o=>`<option${o===sel?' selected':''}>${esc(o)}</option>`).join('');
+const shuffle=(a,seed)=>{let s=seed||7;const r=a.slice();for(let i=r.length-1;i>0;i--){s=s*16807%2147483647;const j=s%(i+1);[r[i],r[j]]=[r[j],r[i]]}return r};
+function showResults(items){
+  const n=items.filter(i=>i.ok).length,pct=Math.round(100*n/items.length);
+  const box=$('#results');
+  box.hidden=false;
+  box.innerHTML=`<div class="scorebox"><div class="score">${pct}%</div><div><p class="big">${n} of ${items.length} items correct</p><p class="sub">${pct===100?'Clean run. Reset and try it again without the hints.':'Read the explanations below, then reset and try again.'}</p></div></div>`+
+  `<ol class="fb">${items.map(i=>`<li><span class="mark ${i.ok?'ok':'bad'}">${i.ok?'✓ Correct':'× Incorrect'}</span> <strong>${esc(i.label)}</strong>${!i.ok&&i.expected?`<span class="exp">Answer: ${esc(i.expected)}</span>`:''}<p>${esc(i.why)}</p></li>`).join('')}</ol>`+
+  `<p class="sub">CompTIA doesn't publish how PBQs are scored, so treat every item as worth getting right.</p>`;
+  box.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
+}
+function hideResults(){const b=$('#results');b.hidden=true;b.innerHTML=''}
+
+const CTRL=["Proxy server","WAF","Jump server","IPS","VPN gateway","IDS","Load balancer"];
+const SPOTS=[
+ {rq:"In front of the web servers: inspect HTTP and HTTPS requests to the public website and block SQL injection and cross-site scripting.",a:"WAF",why:"A web application firewall understands HTTP and blocks web attacks like SQL injection and XSS before they reach the web servers. A regular firewall or IPS doesn't inspect web requests at that level."},
+ {rq:"Between the WAF and web01/web02: spread customer traffic across both web servers so the site stays up if one fails.",a:"Load balancer",why:"A load balancer shares requests across web01 and web02 and stops sending traffic to a server that fails. That's availability, not filtering."},
+ {rq:"At the edge for remote staff: give them an encrypted tunnel from the internet to internal apps.",a:"VPN gateway",why:"Remote staff need an encrypted tunnel into the network. A VPN gateway (or concentrator) terminates those tunnels at the edge and authenticates each user."},
+ {rq:"On the core switch's SPAN port: receive a copy of LAN traffic and alert on attacks without ever blocking or slowing traffic.",a:"IDS",why:"\"A copy of traffic\" and \"alert, never block\" describe an IDS. An IPS sits inline so it can block, which is exactly what this spot rules out."},
+ {rq:"In the management subnet: admins manage hr-db01 only through one hardened, logged host, never straight from their workstations.",a:"Jump server",why:"A jump server (jump box) is the one controlled hop admins go through to reach sensitive servers. Access is hardened, logged and easy to monitor."}
+];
+const MODES=["Inline (active)","Tap/monitor (passive)","Fail-open","Fail-closed"];
+const CASES=[
+ {t:"The <b>WAF</b> at spot 1 must stop a malicious request before it ever reaches web01 or web02. How is it deployed?",a:"Inline (active)",why:"To block a request, the device has to sit in the path of the traffic. That's inline."},
+ {t:"The <b>IDS</b> at spot 4 must see LAN traffic but can never slow it down or drop it. How is it deployed?",a:"Tap/monitor (passive)",why:"A SPAN port or tap gives the sensor a copy of traffic. If the IDS crashes or falls behind, users never notice."},
+ {t:"An <b>IPS</b> guards the payment network. If it crashes, the business would rather stop payments than let uninspected traffic through. How should it fail?",a:"Fail-closed",why:"Security over availability: when the IPS fails, traffic stops. Pick fail-closed when uninspected traffic is the bigger risk."},
+ {t:"A <b>content filter</b> on the guest Wi-Fi crashes. Management wants guests to keep browsing while it's fixed. How should it fail?",a:"Fail-open",why:"Availability over security: traffic keeps flowing uninspected. That's acceptable on an isolated guest network with nothing sensitive on it."}
+];
+let pl,md;
+function init(){pl={};md={};render()}
+function render(){
+  $('#tray').innerHTML=CTRL.map(c=>`<span>${esc(c)}</span>`).join('');
+  $('#pl').innerHTML=SPOTS.map((s,i)=>`<tr><td class="n" data-l="Spot"><span>${i+1}</span></td><td class="rq" data-l="Requirement">${esc(s.rq)}</td><td class="c" data-l="Control"><select id="p${i}" data-i="${i}" aria-label="Control for spot ${i+1}">${opts(CTRL,pl[i])}</select></td></tr>`).join('');
+  $('#cases').innerHTML=CASES.map((c,i)=>`<div class="case"><p>${c.t}</p><select id="m${i}" data-i="${i}" aria-label="Answer for case ${i+1}">${opts(MODES,md[i])}</select></div>`).join('');
+  drawSlots();
+}
+function drawSlots(marks){
+  SPOTS.forEach((s,i)=>{
+    const g=$('#s'+i),r=g.querySelector('rect'),t=g.querySelector('text');
+    t.textContent=pl[i]||'?';
+    g.setAttribute('class','slot'+(pl[i]?' set':'')+(marks?(pl[i]===s.a?' ok':' bad'):''));
+    let n=g.querySelector('.num');
+    if(!n){const x=+r.getAttribute('x'),y=+r.getAttribute('y');g.insertAdjacentHTML('beforeend',`<g class="num"><circle cx="${x}" cy="${y}" r="12"/><text x="${x}" y="${y+5}" text-anchor="middle">${i+1}</text></g>`)}
+  });
+}
+$('#pl').addEventListener('change',e=>{const s=e.target;pl[s.dataset.i]=s.value;s.classList.remove('ok','bad');drawSlots()});
+$('#cases').addEventListener('change',e=>{const s=e.target;md[s.dataset.i]=s.value;s.classList.remove('ok','bad')});
+function grade(){
+  const items=SPOTS.map((x,i)=>{const ok=pl[i]===x.a;const s=$('#p'+i);s.classList.toggle('ok',ok);s.classList.toggle('bad',!ok);return {ok,label:`Spot ${i+1}`,expected:x.a,why:x.why}});
+  CASES.forEach((c,i)=>{const ok=md[i]===c.a;const s=$('#m'+i);s.classList.toggle('ok',ok);s.classList.toggle('bad',!ok);items.push({ok,label:`Part 2, case ${i+1}: ${c.t.match(/<b>(.*?)<\/b>/)[1]}`,expected:c.a,why:c.why})});
+  drawSlots(true);
+  return items;
+}
+$('#check').addEventListener('click',()=>showResults(grade()));
+$('#solve').addEventListener('click',()=>{SPOTS.forEach((x,i)=>pl[i]=x.a);CASES.forEach((c,i)=>md[i]=c.a);render();showResults(grade())});
+$('#reset').addEventListener('click',()=>{init();hideResults()});
+init();
+}</script>
+</body></html>
