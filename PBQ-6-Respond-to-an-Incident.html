@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PBQ 6: Respond to an Incident</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning tool: a calm exam console, legible on camera
+   IDEA the testing-centre PBQ screen: a printed scenario sheet laid beside a live configuration console
+   PICTURE the working console itself (incident timeline, response actions, evidence), opened at the top
+   COLOUR deep sea ground in both themes, white paper sheet, sky for structure and correct, signal pink for wrong and the main action
+   TYPE Hanken Grotesk 600 display + Hanken Grotesk text; JetBrains Mono for addresses and log lines
+   LAYOUT title strip; sheet 34% left (sticky), console 66% right on a laptop; sheet then console stacked below 900px */
+:root{color-scheme:dark;--bg:#0a2540;--panel:#0f3157;--panel2:#0b2948;--line:rgba(143,211,255,.24);--ink:#ffffff;--soft:#b9d3ea;--sky:#8fd3ff;--pink:#ff5c8a;--paper:#f5f9fc;--paperink:#0a2540}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 "Hanken Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,36px);padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.wrap{max-width:1320px;margin:0 auto}
+header.band{padding-bottom:14px}
+.top{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:flex-end;justify-content:space-between}
+.kicker{color:var(--sky);font-weight:600;margin:0 0 6px;font-size:16px}
+h1{font-weight:600;font-size:clamp(30px,4.2vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0;text-wrap:balance}
+.tags{display:flex;flex-wrap:wrap;gap:8px}
+.tag{border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:14px;color:var(--soft);white-space:nowrap}
+.grid{display:grid;grid-template-columns:minmax(0,34fr) minmax(0,66fr);gap:24px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.sheet{background:var(--paper);color:var(--paperink);border-radius:10px;padding:22px 24px;box-shadow:0 1px 0 rgba(255,255,255,.4) inset}
+@media(min-width:901px){.sheet{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto}}
+.sheet h2{font-size:21px;line-height:1.2;margin:0 0 8px}
+.sheet h3{font-size:17px;margin:16px 0 4px}
+.sheet p{margin:6px 0}
+.sheet ol,.sheet ul{padding-left:22px;margin:6px 0}
+.sheet li{margin:5px 0}
+.mono,code{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;font-size:.86em}
+.sheet code{background:#dcecf8;padding:1px 5px;border-radius:4px;white-space:nowrap}
+.topo{width:100%;height:auto;display:block;margin:10px 0 4px}
+.console{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:clamp(16px,2vw,24px);display:flex;flex-direction:column;gap:20px}
+.console h2{font-size:22px;line-height:1.2;margin:0}
+.part{display:flex;flex-direction:column;gap:12px}
+.part+.part{border-top:1px solid var(--line);padding-top:20px}
+.sub{color:var(--soft);margin:0;font-size:16px}
+details.hint{border:1px solid var(--line);border-radius:8px;padding:8px 14px;background:var(--panel2)}
+details.hint summary{cursor:pointer;color:var(--sky);font-weight:600;min-height:28px}
+details.hint p{margin:8px 0 4px;color:var(--soft)}
+select{font:inherit;font-size:16px;color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:6px;min-height:44px;padding:8px 10px;width:100%}
+select.ok{border-color:var(--sky);box-shadow:0 0 0 1px var(--sky)}
+select.bad{border-color:var(--pink);box-shadow:0 0 0 1px var(--pink)}
+:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th{text-align:left;font-size:14px;color:var(--soft);font-weight:600;padding:6px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:6px;border-bottom:1px solid var(--line);vertical-align:middle}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button{font:inherit;font-size:16px;font-weight:600;min-height:44px;padding:8px 18px;border-radius:6px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+button:hover{background:rgba(143,211,255,.12)}
+button:active{transform:translateY(1px)}
+button.go{background:var(--pink);border-color:var(--pink);color:#0a2540}
+button.go:hover{background:#ff7ea3}
+.mark{font-size:14px;font-weight:700;white-space:nowrap}
+.mark.ok{color:var(--sky)}
+.mark.bad{color:var(--pink)}
+#results{border:1px solid var(--line);border-radius:10px;padding:20px;background:var(--panel2)}
+.scorebox{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center}
+.score{font-size:clamp(44px,6vw,64px);font-weight:600;line-height:1;letter-spacing:-.02em}
+.big{font-size:20px;font-weight:600;margin:0}
+.fb{padding-left:22px;margin:16px 0}
+.fb li{margin:0 0 14px}
+.fb p{margin:4px 0 0;color:var(--soft)}
+.exp{display:block;font-size:15px;color:var(--ink);margin-top:2px}
+footer{color:var(--soft);font-size:14px}
+footer p{margin:0;max-width:900px}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:block;border:0;padding:4px 0}.stack td::before{content:attr(data-l);display:block;font-size:13px;color:var(--soft)}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+
+.inc td.d{line-height:1.45}
+.inc td.n{color:var(--sky);font-weight:700;width:36px;text-align:center}
+.inc td.c{width:220px}
+@media(max-width:600px){.inc td.c{width:auto}.inc td.n{text-align:left}}
+.perm{display:grid;gap:8px}
+.prow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:10px 12px 10px 14px;background:var(--panel2)}
+.prow.ok{border-color:var(--sky);box-shadow:0 0 0 1px var(--sky)}
+.prow.bad{border-color:var(--pink);box-shadow:0 0 0 1px var(--pink)}
+.prow .tool{font-weight:600}
+.prow .tool small{display:block;font-weight:400;color:var(--soft);font-size:14px}
+.seg{display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg label{position:relative}
+.seg input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.seg span{display:flex;align-items:center;min-height:44px;padding:0 14px;font-size:15px;font-weight:600;color:var(--soft);white-space:nowrap;border-left:1px solid var(--line)}
+.seg label:first-child span{border-left:0}
+.seg input:checked+span{background:var(--sky);color:#0a2540}
+.seg input:focus-visible+span{outline:3px solid var(--pink);outline-offset:-3px}
+@media(max-width:640px){.prow{grid-template-columns:minmax(0,1fr)}.seg span{padding:0 10px;font-size:14px}}
+.choices{display:flex;flex-direction:column;gap:8px}
+.choice{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:8px;padding:10px 14px;cursor:pointer;background:var(--panel2)}
+.choice:hover{border-color:var(--sky)}
+.choice input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--pink);flex:none}
+.choice.ok{border-color:var(--sky);box-shadow:0 0 0 1px var(--sky)}
+.choice.bad{border-color:var(--pink);box-shadow:0 0 0 1px var(--pink)}
+.agent{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;margin:10px 0;padding:12px 14px;border:1.5px solid #0a2540;border-radius:8px;background:#fff}
+.agent b{grid-column:1/-1;font-size:16px}
+.agent span{font-size:15px}
+
+.alert{margin:10px 0;border:1.5px solid #c4134d;border-radius:8px;background:#fff;overflow:hidden}
+.alert b{display:block;background:#ff5c8a;color:#0a2540;padding:8px 14px;font-size:16px}
+.alert div{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;padding:10px 14px;font-size:15px}
+.plan{margin:10px 0;padding:12px 14px;border:1.5px solid #0a2540;border-radius:8px;background:#fff}
+.plan b{display:block;font-size:16px;margin-bottom:4px}
+.plan ol{margin:4px 0;padding-left:20px;font-size:15px}
+.rank td.c{width:190px}
+</style></head><body>
+<header class="band"><div class="wrap top">
+  <div><p class="kicker">Security+ SY0-801 practice PBQ 6</p><h1>Respond to ransomware on FS01</h1></div>
+  <div class="tags"><span class="tag">Obj 4.7 Incident response</span><span class="tag">Digital forensics</span><span class="tag">About 10 minutes</span></div>
+</div></header>
+<main class="band" style="padding-top:8px"><div class="wrap grid">
+  <aside class="sheet" aria-label="Scenario">
+    <h2>Scenario</h2>
+    <p>Friday, 4:47 PM. You're the on-call security analyst at an agency. EDR just raised the alert below. Files on <strong>FS01</strong>, the main file server, are being encrypted right now.</p>
+    <div class="alert" aria-label="EDR alert">
+      <b>RANSOMWARE DETECTED · FS01</b>
+      <div><span>Host</span><span>FS01, file server for three department shares</span>
+      <span>Sign</span><span>4,200 files renamed to <code>*.lck</code> in two minutes</span>
+      <span>Note</span><span><code>README_RESTORE.txt</code> in every folder</span>
+      <span>Account</span><span><code>svc-backup</code> (a service account)</span></div>
+    </div>
+    <div class="plan" aria-label="Incident response plan excerpt">
+      <b>From the agency's IR plan</b>
+      <ol>
+        <li>Analysts may network-isolate a host with active ransomware right away, without approval.</li>
+        <li>After containing a host, notify the incident lead before starting evidence collection.</li>
+        <li>Don't power off affected systems. Collect volatile evidence first.</li>
+        <li>Ransom payment decisions belong to executive leadership and legal counsel.</li>
+        <li>Restore only from known-good offline backups, after the threat is removed.</li>
+      </ol>
+    </div>
+    <h3>Your tasks</h3>
+    <ol>
+      <li>Match each activity to its incident response phase. Each phase is used once.</li>
+      <li>You're the analyst right now. Number the five actions you should take in order, and mark the rest <strong>Don't do</strong>.</li>
+      <li>Rank the evidence sources from most to least volatile.</li>
+      <li>Pick the <strong>two</strong> practices that protect the evidence's integrity.</li>
+    </ol>
+  </aside>
+  <section class="console" aria-label="Incident response console">
+    <div class="part">
+      <h2>Part 1: Name the phase</h2>
+      <div class="scroll"><table class="inc stack"><thead><tr><th>#</th><th>Activity</th><th>Phase</th></tr></thead><tbody id="ph"></tbody></table></div>
+      <details class="hint"><summary>Hint</summary><p>The order on the exam: Preparation, Detection, Analysis, Containment, Eradication, Recovery, Lessons learned. Contain (stop the spread) before you eradicate (remove the cause).</p></details>
+    </div>
+    <div class="part">
+      <h2>Part 2: What do you do first?</h2>
+      <p class="sub">It's 4:49 PM. Use Steps 1 to 5 once each. Everything else is Don't do.</p>
+      <div class="scroll"><table class="inc rank stack"><thead><tr><th>#</th><th>Action</th><th>Order</th></tr></thead><tbody id="act"></tbody></table></div>
+      <details class="hint"><summary>Hint</summary><p>Stop the damage first, then follow the plan's order. Pulling the power loses everything in memory.</p></details>
+    </div>
+    <div class="part">
+      <h2>Part 3: Order of volatility</h2>
+      <p class="sub">Rank these from most volatile (collect first) to least volatile.</p>
+      <div class="scroll"><table class="inc rank stack"><thead><tr><th>#</th><th>Evidence source</th><th>Rank</th></tr></thead><tbody id="vol"></tbody></table></div>
+    </div>
+    <div class="part">
+      <h2>Part 4: Protect the evidence</h2>
+      <p class="sub">Select two.</p>
+      <div class="choices" id="ctl"></div>
+    </div>
+    <div class="bar"><button class="go" id="check">Check answers</button><button id="solve">Show solution</button><button id="reset">Reset</button></div>
+    <div id="results" hidden aria-live="polite"></div>
+  </section>
+</div></main>
+<footer class="band" style="padding-top:0"><div class="wrap"><p>Original practice scenario; the agency, FS01 and the incident are fictional. Not an actual exam question. Not affiliated with or endorsed by CompTIA. Security+ is a trademark of CompTIA, Inc.</p></div></footer>
+<script>{
+const $=s=>document.querySelector(s);
+const $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const opts=(list,sel)=>'<option value="">Select…</option>'+list.map(o=>`<option${o===sel?' selected':''}>${esc(o)}</option>`).join('');
+function showResults(items){
+  const n=items.filter(i=>i.ok).length,pct=Math.round(100*n/items.length);
+  const box=$('#results');
+  box.hidden=false;
+  box.innerHTML=`<div class="scorebox"><div class="score">${pct}%</div><div><p class="big">${n} of ${items.length} items correct</p><p class="sub">${pct===100?'Clean run. Reset and try it again without the hints.':'Read the explanations below, then reset and try again.'}</p></div></div>`+
+  `<ol class="fb">${items.map(i=>`<li><span class="mark ${i.ok?'ok':'bad'}">${i.ok?'✓ Correct':'× Incorrect'}</span> <strong>${esc(i.label)}</strong>${!i.ok&&i.expected?`<span class="exp">Answer: ${esc(i.expected)}</span>`:''}<p>${esc(i.why)}</p></li>`).join('')}</ol>`+
+  `<p class="sub">CompTIA doesn't publish how PBQs are scored, so treat every item as worth getting right.</p>`;
+  box.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
+}
+function hideResults(){const b=$('#results');b.hidden=true;b.innerHTML=''}
+
+const PHASES=["Preparation","Detection","Analysis","Containment","Eradication","Recovery","Lessons learned"];
+const PH=[
+ {d:"FS01 is network-isolated and the svc-backup account is disabled.",a:"Containment",why:"Stopping the spread without wiping anything yet is containment. It comes before eradication."},
+ {d:"The team runs a ransomware tabletop exercise and keeps offline backups.",a:"Preparation",why:"Plans, training, exercises and backups made before an incident are preparation."},
+ {d:"Two weeks later, the team reviews what happened and updates the ransomware playbook.",a:"Lessons learned",why:"The after-action review that improves the plan is lessons learned. It feeds back into preparation."},
+ {d:"An analyst confirms it's real ransomware, works out which shares are hit, and traces it to the svc-backup account.",a:"Analysis",why:"Confirming the incident, its scope and its cause is analysis."},
+ {d:"FS01 is rebuilt, files are restored from offline backup, and the server is watched closely.",a:"Recovery",why:"Returning systems to normal operation, with extra monitoring, is recovery."},
+ {d:"EDR alerts on mass file renames and a new README_RESTORE.txt file on FS01.",a:"Detection",why:"An alert or report that something is wrong is detection."},
+ {d:"The malware and the attacker's scheduled task are removed, and the exploited VPN appliance is patched.",a:"Eradication",why:"Removing the attacker's foothold and the cause is eradication."}
+];
+const STEPS=["Step 1","Step 2","Step 3","Step 4","Step 5","Don't do"];
+const ACT=[
+ {t:"Pull FS01's power cord",a:"Don't do",why:"Powering off destroys the memory evidence (encryption keys, processes, connections), and the plan says not to. Network isolation stops the spread without losing it."},
+ {t:"Restore the encrypted files from offline backup",a:"Step 5",why:"Restore comes last: only after containment, evidence collection and removing the threat, or you restore onto a still-infected server."},
+ {t:"Capture FS01's memory (RAM)",a:"Step 3",why:"Memory is the most volatile evidence, so it's the first thing you collect once the lead knows."},
+ {t:"Delete the ransom notes to calm users",a:"Don't do",why:"The notes are evidence: they identify the ransomware family and how to contact the attacker. Don't destroy them."},
+ {t:"Isolate FS01 from the network with EDR",a:"Step 1",why:"Files are being encrypted right now. Isolation takes seconds, stops the spread to more shares, keeps FS01 running for evidence, and the plan lets you do it without approval."},
+ {t:"Image FS01's disk and hash the image",a:"Step 4",why:"Disk is less volatile than memory, so it comes after the RAM capture. The hash proves the image hasn't changed."},
+ {t:"Pay the ransom to get the files back fast",a:"Don't do",why:"It isn't the analyst's call: the plan gives that decision to leadership and legal counsel. Payment also doesn't guarantee the files come back."},
+ {t:"Notify the incident lead",a:"Step 2",why:"The plan says to notify the lead after containing the host and before collecting evidence. The lead coordinates everything that follows."}
+];
+const RANKS=["1st (most volatile)","2nd","3rd","4th (least volatile)"];
+const VOL=[
+ {t:"Last week's offline backup tapes",a:"4th (least volatile)",why:"Archival media changes least of all, so it's last."},
+ {t:"Logs FS01 already forwarded to the SIEM",a:"3rd",why:"Remote logs are stored elsewhere and change slowly, but they can roll off with retention, so they come after local disk."},
+ {t:"FS01's memory (RAM)",a:"1st (most volatile)",why:"RAM is gone the moment the server restarts or loses power. Collect it first."},
+ {t:"Files on FS01's disk",a:"2nd",why:"Disk survives a reboot but is still changing while the ransomware runs. It comes after memory."}
+];
+const CTL=[
+ {k:"a",t:"Hash the disk image when it's made, and check the hash before every analysis",ok:true},
+ {k:"b",t:"Record every hand-off of the evidence on a chain-of-custody form",ok:true},
+ {k:"c",t:"Analyze the original disk directly so nothing is lost in copying"},
+ {k:"d",t:"Save the image to a share on FS01 so the whole team can reach it"},
+ {k:"e",t:"Compress the image so it uploads faster to the vendor"},
+ {k:"f",t:"Rename the image files so they're easier to find later"}
+];
+const CTL_WHY="Hashing proves the evidence hasn't changed, and chain of custody proves who had it and when. Together they keep evidence admissible. Working on the original can change it; analyze a verified copy. FS01 is the compromised server, so it's the last place to store evidence. Compressing or renaming doesn't protect integrity.";
+let ph,act,vol,ctl,PH_ORDER,CTL_ORDER;
+const scramble=a=>{let r;do{r=a.slice();for(let i=r.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[r[i],r[j]]=[r[j],r[i]]}}while(r.filter((x,i)=>x===a[i]).length>1);return r};
+function init(){ph={};act={};vol={};ctl=new Set();PH_ORDER=scramble(PHASES);CTL_ORDER=scramble(CTL);render()}
+const rows=(list,store,id,choices,lab)=>list.map((x,i)=>`<tr><td class="n" data-l="#">${i+1}</td><td class="d" data-l="${lab}">${esc(x.d||x.t)}</td><td class="c" data-l="Answer"><select id="${id}${i}" data-k="${id}" data-i="${i}" aria-label="${lab} ${i+1}">${opts(choices,store[i])}</select></td></tr>`).join('');
+function render(){
+  $('#ph').innerHTML=rows(PH,ph,'ph',PH_ORDER,'Activity');
+  $('#act').innerHTML=rows(ACT,act,'act',STEPS,'Action');
+  $('#vol').innerHTML=rows(VOL,vol,'vol',RANKS,'Evidence source');
+  $('#ctl').innerHTML=CTL_ORDER.map(c=>`<label class="choice" id="k-${c.k}"><input type="checkbox" value="${c.k}"${ctl.has(c.k)?' checked':''}><span>${esc(c.t)}</span></label>`).join('');
+}
+const stores={ph:()=>ph,act:()=>act,vol:()=>vol};
+document.addEventListener('change',e=>{const s=e.target;if(s.tagName==='SELECT'&&s.dataset.k){stores[s.dataset.k]()[s.dataset.i]=s.value;s.classList.remove('ok','bad')}});
+$('#ctl').addEventListener('change',e=>{const v=e.target.value;e.target.checked?ctl.add(v):ctl.delete(v);$$('#ctl .choice').forEach(c=>c.classList.remove('ok','bad'))});
+function gradeList(list,store,id,label){return list.map((x,i)=>{const ok=store[i]===x.a;const s=$('#'+id+i);s.classList.toggle('ok',ok);s.classList.toggle('bad',!ok);return {ok,label:label(x,i),expected:x.a,why:x.why}})}
+function grade(){
+  const items=[...gradeList(PH,ph,'ph',(x,i)=>`Activity ${i+1}`),...gradeList(ACT,act,'act',x=>`Action: ${x.t}`),...gradeList(VOL,vol,'vol',x=>`Evidence: ${x.t}`)];
+  const right=CTL.filter(c=>c.ok).map(c=>c.k);
+  const ok=ctl.size===2&&right.every(k=>ctl.has(k));
+  $$('#ctl .choice').forEach(c=>c.classList.remove('ok','bad'));
+  ctl.forEach(k=>$('#k-'+k).classList.add(right.includes(k)?'ok':'bad'));
+  items.push({ok,label:"Part 4: protect the evidence",expected:CTL.filter(c=>c.ok).map(c=>c.t).join('; '),why:CTL_WHY});
+  return items;
+}
+$('#check').addEventListener('click',()=>showResults(grade()));
+$('#solve').addEventListener('click',()=>{PH.forEach((x,i)=>ph[i]=x.a);ACT.forEach((x,i)=>act[i]=x.a);VOL.forEach((x,i)=>vol[i]=x.a);ctl=new Set(CTL.filter(c=>c.ok).map(c=>c.k));render();showResults(grade())});
+$('#reset').addEventListener('click',()=>{init();hideResults()});
+init();
+}</script>
+</body></html>
